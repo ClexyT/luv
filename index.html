@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ══════════════════════════════════════════════════════════════
+     PÁGINA SORPRESA PARA ANJHALY 🌸
+     Estructura: 3 pantallas en un solo archivo
+       1) #lock    → contraseña de broma (acepta cualquier cosa)
+       2) #letter  → la carta (EDITA EL TEXTO AQUÍ, busca "PANTALLA 2")
+       3) #flowers → ramo de lirios animado + "Para ti, Anjhaly hermosa"
+
+     GUÍA RÁPIDA DE EDICIÓN:
+     - Textos de la carta ........ busca el comentario "✏️ CARTA"
+     - Nombre / mensaje final .... busca "✏️ MENSAJE FINAL"
+     - Colores ................... busca ":root" (variables CSS)
+     - Velocidad de animaciones .. busca "animation-delay"
+   ══════════════════════════════════════════════════════════════ -->
+
+<title>Para ti 🌸</title>
+
+<!-- Fuentes de Google: Cormorant (elegante/romántica) y Jost (limpia) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* ════════════════ 🎨 PALETA DE COLORES ════════════════
+     Cambia estos valores y toda la página se actualiza sola */
+  :root{
+    --blush:#FBEDF1;       /* fondo rosa clarito */
+    --blush-deep:#F6DCE5;  /* fondo rosa un poco más fuerte */
+    --rose:#E8829E;        /* rosa principal (botones, bordes) */
+    --rose-deep:#C95E82;   /* rosa oscuro (acentos, listón) */
+    --plum:#57263A;        /* color del texto (vino/ciruela) */
+    --stem:#6E9B6B;        /* verde de los tallos */
+    --gold:#C9A24B;        /* dorado de los estambres */
+  }
+
+  /* Reset básico */
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+
+  body{
+    font-family:'Jost',sans-serif;
+    /* Fondo con dos "luces" suaves en las esquinas */
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #FDF4F7 0%, transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, var(--blush-deep) 0%, transparent 55%),
+      var(--blush);
+    color:var(--plum);
+    overflow:hidden; /* evita scroll, cada pantalla ocupa todo */
+  }
+
+  /* ════════════════ SISTEMA DE PANTALLAS ════════════════
+     Las 3 pantallas están encimadas. Solo la que tiene la
+     clase .active se ve; las demás quedan invisibles. */
+  .screen{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:24px; text-align:center;
+    opacity:0; visibility:hidden; transform:translateY(14px);
+    transition:opacity .7s ease, transform .7s ease, visibility .7s;
+  }
+  .screen.active{opacity:1; visibility:visible; transform:translateY(0)}
+
+  h1,h2{font-family:'Cormorant Garamond',serif; font-weight:600}
+
+  /* Textito pequeño en mayúsculas arriba de los títulos */
+  .eyebrow{
+    letter-spacing:.28em; text-transform:uppercase; font-size:.7rem;
+    color:var(--rose-deep); margin-bottom:14px; font-weight:500;
+  }
+
+  /* ════════════════ PANTALLA 1: CONTRASEÑA ════════════════ */
+  #lock h1{font-size:clamp(1.9rem,5vw,2.8rem); font-style:italic; margin-bottom:8px}
+  #lock p.sub{font-weight:300; opacity:.75; margin-bottom:34px; max-width:420px}
+
+  .pass-box{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+
+  input[type=password]{
+    font-family:'Jost',sans-serif; font-size:1rem;
+    padding:14px 18px; width:min(280px,70vw);
+    border:1.5px solid var(--rose); border-radius:999px;
+    background:#fff; color:var(--plum); outline:none;
+    transition:box-shadow .3s;
+  }
+  input[type=password]:focus{box-shadow:0 0 0 4px rgba(232,130,158,.25)}
+
+  /* Botón rosa que se usa en toda la página */
+  .btn{
+    font-family:'Jost',sans-serif; font-size:1rem; font-weight:500;
+    padding:14px 32px; border:none; border-radius:999px; cursor:pointer;
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+    color:#fff; letter-spacing:.04em;
+    box-shadow:0 8px 22px rgba(201,94,130,.35);
+    transition:transform .25s, box-shadow .25s;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 12px 26px rgba(201,94,130,.45)}
+  .btn:focus-visible{outline:3px solid var(--plum); outline-offset:3px}
+
+  /* Mensajito de "verificando / correcta" */
+  #verdict{margin-top:22px; min-height:1.4em; font-style:italic; color:var(--rose-deep); font-family:'Cormorant Garamond',serif; font-size:1.15rem}
+
+  /* ════════════════ PANTALLA 2: LA CARTA ════════════════ */
+  #letter .paper{
+    background:#FFFDFB;
+    border:1px solid #F0DCE3;
+    border-radius:18px;
+    box-shadow:0 24px 60px rgba(87,38,58,.12);
+    padding:clamp(28px,5vw,52px);
+    max-width:620px; width:100%;
+    max-height:78vh; overflow:auto; /* si la carta es larga, hace scroll */
+    text-align:left;
+  }
+  #letter h2{font-size:clamp(1.7rem,4.5vw,2.3rem); font-style:italic; margin-bottom:18px; color:var(--rose-deep)}
+  #letter p{font-weight:300; line-height:1.75; margin-bottom:16px; font-size:1.02rem}
+  #letter .firma{font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.3rem; margin-top:6px}
+  #letter .btn{margin-top:26px}
+
+  /* ════════════════ PANTALLA 3: LIRIOS ════════════════ */
+  #flowers{justify-content:flex-end; padding-bottom:0}
+
+  /* Mensaje "Para ti, Anjhaly hermosa" — aparece 3.6s después
+     de entrar a la pantalla (cuando ya florecieron los lirios) */
+  #flowers .msg{
+    position:absolute; top:clamp(24px,7vh,70px); left:0; right:0;
+    opacity:0; transform:translateY(10px);
+    transition:opacity 1.4s ease 3.6s, transform 1.4s ease 3.6s;
+    padding:0 20px;
+  }
+  #flowers.active .msg{opacity:1; transform:translateY(0)}
+  #flowers .msg h2{font-size:clamp(2rem,6.5vw,3.4rem); font-style:italic}
+  #flowers .msg p{font-weight:300; letter-spacing:.18em; text-transform:uppercase; font-size:.72rem; margin-top:10px; color:var(--rose-deep)}
+
+  .bouquet{width:min(520px,92vw); height:auto; display:block}
+
+  /* --- Animación 1: los tallos se "dibujan" solos ---
+     Truco clásico de SVG: la línea tiene un guion (dash) del
+     largo total y lo vamos recorriendo hasta 0 */
+  .stem-path{stroke-dasharray:400; stroke-dashoffset:400}
+  #flowers.active .stem-path{animation:draw 1.6s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  /* --- Animación 2: hojas que aparecen creciendo ---
+     transform-box:fill-box hace que la animación se calcule
+     respecto a la propia hoja y no a todo el lienzo SVG.
+     Además, la POSICIÓN ahora vive en un <g> padre, así la
+     animación ya no puede "teletransportar" el elemento al 0,0 */
+  .leaf{opacity:0; transform-box:fill-box; transform-origin:center bottom}
+  #flowers.active .leaf{animation:leafIn .9s ease forwards}
+  @keyframes leafIn{from{opacity:0; transform:scale(.4)}to{opacity:1; transform:scale(1)}}
+
+  /* --- Animación 3: las flores "florecen" (crecen con rebote) --- */
+  .lily{transform-box:fill-box; transform-origin:center center; transform:scale(0)}
+  #flowers.active .lily{animation:bloom 1.3s cubic-bezier(.2,1.4,.4,1) forwards}
+  @keyframes bloom{
+    0%{transform:scale(0) rotate(-14deg)}
+    100%{transform:scale(1) rotate(0deg)}
+  }
+  .bud{transform-box:fill-box; transform-origin:center bottom; transform:scale(0)}
+  #flowers.active .bud{animation:bloom 1s cubic-bezier(.2,1.3,.4,1) forwards}
+
+  /* --- Animación 4: la envoltura del ramo sube con fade --- */
+  .wrap-paper{opacity:0}
+  #flowers.active .wrap-paper{animation:fadeUp 1s ease .4s forwards}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(20px)}to{opacity:1; transform:translateY(0)}}
+
+  /* --- Animación 5: todo el ramo se mece suavecito --- */
+  .sway{transform-box:fill-box; transform-origin:center 90%}
+  #flowers.active .sway{animation:sway 6s ease-in-out 4.5s infinite alternate}
+  @keyframes sway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+
+  /* --- Animación 6: pétalos que caen (se crean con JavaScript) --- */
+  .petal-fall{
+    position:absolute; top:-30px;
+    width:16px; height:22px;
+    background:radial-gradient(ellipse at 50% 30%, #FBD6E2, #EE9CB9);
+    border-radius:80% 80% 60% 60% / 90% 90% 50% 50%; /* forma de pétalo */
+    opacity:0; pointer-events:none;
+    animation:fall linear infinite;
+  }
+  @keyframes fall{
+    0%{opacity:0; transform:translateY(-4vh) rotate(0deg)}
+    8%{opacity:.9}
+    100%{opacity:.15; transform:translateY(108vh) rotate(340deg)}
+  }
+
+  /* Accesibilidad: si el sistema pide menos movimiento,
+     mostramos todo directo sin animaciones */
+  @media (prefers-reduced-motion: reduce){
+    .screen{transition:opacity .3s}
+    #flowers.active .stem-path{animation:none; stroke-dashoffset:0}
+    #flowers.active .lily, #flowers.active .bud{animation:none; transform:scale(1)}
+    #flowers.active .leaf{animation:none; opacity:1}
+    #flowers.active .wrap-paper{animation:none; opacity:1}
+    #flowers.active .sway{animation:none}
+    .petal-fall{display:none}
+    #flowers .msg{transition:opacity .4s .2s}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     🎵 MÚSICA DE FONDO
+     Pon tu archivo de música (mp3) en la MISMA carpeta
+     que este index.html y nómbralo "musica.mp3"
+     (o cambia el nombre aquí abajo en src).
+     loop = se repite infinito.
+     La música arranca cuando ella da clic en "Entrar"
+     (los navegadores no dejan que suene sola antes de un clic).
+   ══════════════════════════════════════════════ -->
+<audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA 1 · CONTRASEÑA DE BROMA
+     Nota: empieza con class="screen active" porque
+     es la primera que se ve.
+   ══════════════════════════════════════════════ -->
+<section class="screen active" id="lock">
+  <div class="eyebrow">Acceso exclusivo xd</div>
+  <h1>solo una persona en el mundo<br>puede entrar aquí.</h1>
+  <p class="sub">Si eres tú, pon la contraseña.<br>(de todas maneras inténtalo jjj )</p>
+
+  <form class="pass-box" id="passForm">
+    <input type="password" id="passInput" placeholder="Escribe la contraseña…" aria-label="Contraseña">
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+
+  <!-- Aquí aparece el "Verificando… ✓ Correcta" -->
+  <p id="verdict" aria-live="polite"></p>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA 2 · LA CARTA
+     ✏️ CARTA: edita los <p> de aquí abajo con tu
+     propio texto. Puedes agregar o quitar párrafos.
+   ══════════════════════════════════════════════ -->
+<section class="screen" id="letter">
+  <div class="paper">
+    <h2>Anjhaly:</h2>
+
+    <p>Sé que una página web no suena muy romántica al simple sonar del elemento en si mismo, perooo cada segundo y linea escrita ha sido pensada para ti, cada color tiene un pedazo de ti. es por eso que vale más que una accion sin un sentir claro o algo fisico, que no dudes tambien es lo que quiero, llenarte de arreglos florales enormes siempre pero en un proceso de conocernos tambien veo importante que conozcas mi lado friki y nerd usando programaciónn 🤓🤓🤓</p>
+    <p>miles de momentos se construyen en actividades y rompiendo con la cotidianidad al igual que Ulises en tus ojos me imagino el mar jej pero en los tuyos me imagino recorriendo el mundo entero, como de Japon y sus ciudades o de los paisajes solitarios de paises lejanos  </p>
+    <p>quiero pedirte algo importante: <strong>recorrer el mundo a tu lado.</strong> cada centimetro del mundo recorrerlo a tu lado, cada playa, cuan remoto y sin nombre sea — quiero verlos por primera vez a tu lado. y cuando terminemos de recorrerlo todo, quiero que nos quedemos juntos, porque de todos los lugares del mundo, mi favorito será tener un lugar especial a tu lado.</p>
+
+    <p>me pase de cursi pero no importa, sabes que asi soy y en este texto me prometi no tener limites más que el espacio de esta página jajaj porque lo vsales, vales cada sentimiento y cada pensamiento qu ellega a mi cabeza de ti cada impulso de intensidad tiene tu nombre y se que tienes mil pretendientes más pero tambien se que simplemente ser yo es más importante que lo demas
+      los lirios que vienen, son virtuales. no perfuman el aire, ni se sienten como los de verdad… pero considera este el primer detalle de muchos, estos no se marchitan nunca al igual que esto que siento por ti.</p>
+    <!-- ✏️ Cambia la firma aquí -->
+    <p class="firma">Me enamoras muchisimo preciosa</p>
+
+    <div style="text-align:center">
+      <button class="btn" id="nextBtn">Siguiente 🌸</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     PANTALLA 3 · RAMO DE LIRIOS ANIMADO
+   ══════════════════════════════════════════════ -->
+<section class="screen" id="flowers">
+
+  <!-- ✏️ MENSAJE FINAL: cambia el texto aquí -->
+  <div class="msg">
+    <h2>Para ti, Anjhaly hermosa</h2>
+    <p>Un ramo de lirios · que no se marchita jamás</p>
+  </div>
+
+  <!-- El ramo está dibujado en SVG (gráficos vectoriales).
+       En <defs> se definen las "piezas" (pétalo, flor, capullo,
+       hoja) y abajo se colocan con <use> en distintas posiciones. -->
+  <svg class="bouquet" viewBox="0 0 520 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ramo animado de lirios rosas">
+    <defs>
+      <!-- Degradados de los pétalos (rosa claro → rosa fuerte) -->
+      <radialGradient id="petalG" cx="50%" cy="20%" r="90%">
+        <stop offset="0%" stop-color="#FCE4EC"/>
+        <stop offset="55%" stop-color="#F4AFC6"/>
+        <stop offset="100%" stop-color="#E27DA1"/>
+      </radialGradient>
+      <radialGradient id="petalG2" cx="50%" cy="20%" r="90%">
+        <stop offset="0%" stop-color="#FDEBF1"/>
+        <stop offset="55%" stop-color="#F7BFD2"/>
+        <stop offset="100%" stop-color="#E78FAE"/>
+      </radialGradient>
+      <linearGradient id="wrapG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#F9E8EE"/>
+        <stop offset="100%" stop-color="#EFC7D6"/>
+      </linearGradient>
+
+      <!-- Un pétalo de lirio: alargado y puntiagudo -->
+      <path id="petal" d="M0,0 C -16,-26 -13,-66 0,-84 C 13,-66 16,-26 0,0 Z"/>
+
+      <!-- Flor completa: 6 pétalos rotados 60° cada uno + puntitos + estambres -->
+      <g id="lilyFlower">
+        <use href="#petal" fill="url(#petalG)" stroke="#D96A93" stroke-width="1.4" transform="rotate(0)"/>
+        <use href="#petal" fill="url(#petalG)" stroke="#D96A93" stroke-width="1.4" transform="rotate(60)"/>
+        <use href="#petal" fill="url(#petalG)" stroke="#D96A93" stroke-width="1.4" transform="rotate(120)"/>
+        <use href="#petal" fill="url(#petalG2)" stroke="#D96A93" stroke-width="1.4" transform="rotate(180) scale(.92)"/>
+        <use href="#petal" fill="url(#petalG2)" stroke="#D96A93" stroke-width="1.4" transform="rotate(240) scale(.92)"/>
+        <use href="#petal" fill="url(#petalG2)" stroke="#D96A93" stroke-width="1.4" transform="rotate(300) scale(.92)"/>
+
+        <!-- Puntitos característicos de los lirios -->
+        <g fill="#C2537B" opacity=".7">
+          <circle cx="0" cy="-28" r="1.6"/><circle cx="6" cy="-40" r="1.4"/>
+          <circle cx="-6" cy="-38" r="1.4"/><circle cx="3" cy="-52" r="1.2"/>
+          <circle cx="-4" cy="-50" r="1.2"/>
+        </g>
+
+        <!-- Estambres (los "hilitos" dorados del centro) -->
+        <g stroke="#C9A24B" stroke-width="1.6" fill="none" stroke-linecap="round">
+          <path d="M0,0 C 4,-14 10,-22 16,-26"/>
+          <path d="M0,0 C -4,-14 -10,-22 -16,-26"/>
+          <path d="M0,0 C 1,-16 2,-24 4,-32"/>
+          <path d="M0,0 C -1,-16 -2,-24 -4,-32"/>
+          <path d="M0,0 C 3,-15 7,-26 10,-31"/>
+          <path d="M0,0 C -3,-15 -7,-26 -10,-31"/>
+        </g>
+        <!-- Anteras (las puntitas cafés de los estambres) -->
+        <g fill="#8A5A2B">
+          <ellipse cx="16" cy="-27" rx="3" ry="1.8" transform="rotate(30 16 -27)"/>
+          <ellipse cx="-16" cy="-27" rx="3" ry="1.8" transform="rotate(-30 -16 -27)"/>
+          <ellipse cx="4" cy="-33" rx="3" ry="1.8" transform="rotate(75 4 -33)"/>
+          <ellipse cx="-4" cy="-33" rx="3" ry="1.8" transform="rotate(-75 -4 -33)"/>
+          <ellipse cx="10" cy="-32" rx="3" ry="1.8" transform="rotate(55 10 -32)"/>
+          <ellipse cx="-10" cy="-32" rx="3" ry="1.8" transform="rotate(-55 -10 -32)"/>
+        </g>
+        <circle cx="0" cy="0" r="4.5" fill="#FBE3EC" stroke="#D96A93" stroke-width="1"/>
+      </g>
+
+      <!-- Capullo (flor cerrada) -->
+      <g id="lilyBud">
+        <path d="M0,0 C -12,-14 -10,-42 0,-54 C 10,-42 12,-14 0,0 Z" fill="url(#petalG)" stroke="#D96A93" stroke-width="1.4"/>
+        <path d="M0,-6 C -5,-16 -4,-38 0,-48" fill="none" stroke="#D96A93" stroke-width="1" opacity=".6"/>
+        <path d="M0,2 C -8,-2 -10,-10 -8,-16 C -3,-10 -1,-6 0,2 Z" fill="#7FA97F"/>
+        <path d="M0,2 C 8,-2 10,-10 8,-16 C 3,-10 1,-6 0,2 Z" fill="#6E9B6B"/>
+      </g>
+
+      <!-- Hoja -->
+      <path id="leafShape" d="M0,0 C -22,-14 -30,-44 -18,-66 C -4,-44 -2,-18 0,0 Z"/>
+    </defs>
+
+    <!-- Todo el ramo va dentro de .sway para que se meza completo -->
+    <g class="sway">
+
+      <!-- TALLOS: cada path es un tallo que sale del mismo punto (260,545)
+           y termina donde va a estar su flor. El animation-delay hace
+           que se dibujen uno tras otro. -->
+      <g fill="none" stroke="#6E9B6B" stroke-width="5" stroke-linecap="round">
+        <path class="stem-path" d="M260,545 C 258,470 250,380 190,270" style="animation-delay:.1s"/>
+        <path class="stem-path" d="M260,545 C 262,460 268,360 330,250" style="animation-delay:.25s"/>
+        <path class="stem-path" d="M260,545 C 259,455 256,340 258,215" style="animation-delay:.4s"/>
+        <path class="stem-path" d="M260,545 C 254,480 232,400 130,330" style="animation-delay:.55s"/>
+        <path class="stem-path" d="M260,545 C 266,480 292,395 395,320" style="animation-delay:.7s"/>
+        <path class="stem-path" d="M260,545 C 257,490 240,430 205,385" style="animation-delay:.85s"/>
+        <path class="stem-path" d="M260,545 C 263,490 285,435 320,395" style="animation-delay:1s"/>
+      </g>
+
+      <!-- HOJAS
+           El <g> exterior tiene la POSICIÓN (no la toca la animación)
+           y el <use> interior tiene la clase animada. -->
+      <g transform="translate(236,470) rotate(-18)">
+        <use href="#leafShape" class="leaf" fill="#7FA97F" style="animation-delay:1.2s"/>
+      </g>
+      <g transform="translate(288,462) rotate(24) scale(-1,1)">
+        <use href="#leafShape" class="leaf" fill="#6E9B6B" style="animation-delay:1.35s"/>
+      </g>
+      <g transform="translate(255,500) rotate(4) scale(.8)">
+        <use href="#leafShape" class="leaf" fill="#8CB489" style="animation-delay:1.5s"/>
+      </g>
+
+      <!-- ENVOLTURA del ramo con su listón -->
+      <g class="wrap-paper">
+        <path d="M175,430 L260,555 L345,430 L330,545 L190,545 Z" fill="url(#wrapG)" stroke="#E1A9C0" stroke-width="1.5"/>
+        <path d="M175,430 L260,555 L345,430" fill="none" stroke="#E1A9C0" stroke-width="1.5"/>
+        <path d="M205,462 L260,545 L315,462" fill="none" stroke="#EFC7D6" stroke-width="1.2" opacity=".8"/>
+        <ellipse cx="260" cy="480" rx="34" ry="9" fill="#C95E82"/>
+        <circle cx="260" cy="480" r="6" fill="#A94566"/>
+        <path d="M254,486 C 244,502 240,512 244,522 L 256,506 Z" fill="#C95E82"/>
+        <path d="M266,486 C 276,502 280,512 276,522 L 264,506 Z" fill="#A94566"/>
+      </g>
+
+      <!-- FLORES
+           El <g> exterior = POSICIÓN y tamaño (translate/scale/rotate).
+           El <use> interior = la animación de florecer.
+           Así el bloom nunca pisa la posición.
+           Para mover una flor, cambia el translate(x,y) del <g>.
+           Las posiciones coinciden con la punta de cada tallo. -->
+      <g transform="translate(190,262) scale(1.05)">
+        <use href="#lilyFlower" class="lily" style="animation-delay:1.7s"/>
+      </g>
+      <g transform="translate(330,244) rotate(8)">
+        <use href="#lilyFlower" class="lily" style="animation-delay:1.95s"/>
+      </g>
+      <g transform="translate(258,205) scale(1.18)">
+        <use href="#lilyFlower" class="lily" style="animation-delay:2.2s"/>
+      </g>
+      <g transform="translate(130,326) scale(.9) rotate(-12)">
+        <use href="#lilyFlower" class="lily" style="animation-delay:2.45s"/>
+      </g>
+      <g transform="translate(395,318) scale(.9) rotate(12)">
+        <use href="#lilyFlower" class="lily" style="animation-delay:2.7s"/>
+      </g>
+      <g transform="translate(205,382) rotate(-16)">
+        <use href="#lilyBud" class="bud" style="animation-delay:2.9s"/>
+      </g>
+      <g transform="translate(320,392) rotate(14)">
+        <use href="#lilyBud" class="bud" style="animation-delay:3.05s"/>
+      </g>
+    </g>
+  </svg>
+</section>
+
+<script>
+  // ══════════════════════════════════════════════
+  // LÓGICA DE LA PÁGINA (JavaScript puro, sin librerías)
+  // ══════════════════════════════════════════════
+
+  // Referencias a las 3 pantallas y al texto de veredicto
+  const lock    = document.getElementById('lock');
+  const letter  = document.getElementById('letter');
+  const flowers = document.getElementById('flowers');
+  const verdict = document.getElementById('verdict');
+
+  // Cambia de una pantalla a otra:
+  // le quita .active a una y se la pone a la otra
+  function goTo(from, to){
+    from.classList.remove('active');
+    setTimeout(() => to.classList.add('active'), 450); // espera al fade-out
+  }
+
+  // ---- PANTALLA 1: la "verificación" de la contraseña ----
+  // Aquí está el chiste: NO valida nada, cualquier cosa pasa 😄
+  document.getElementById('passForm').addEventListener('submit', e => {
+    e.preventDefault(); // evita que la página se recargue
+    const val = document.getElementById('passInput').value;
+
+    // 🎵 Arranca la música con volumen subiendo poco a poco (fade-in)
+    startMusic();
+
+    verdict.textContent = 'Verificando…';
+
+    setTimeout(() => {
+      // Mensaje distinto si escribió algo o si le dio Entrar en blanco
+      verdict.textContent = val.trim()
+        ? '✓ Contraseña correcta. silesabes'
+        : '✓ loool no escribia nada xd iguak esta correcta pasale';
+
+      // Después de 1.6s pasa a la carta
+      setTimeout(() => goTo(lock, letter), 1600);
+    }, 900); // finge que "verifica" durante 0.9s
+  });
+
+  // ---- PANTALLA 2 → 3: botón "Siguiente" ----
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    goTo(letter, flowers);
+    startPetals();
+  });
+
+  // ---- 🎵 MÚSICA: arranca con fade-in suave ----
+  let musicStarted = false;
+  function startMusic(){
+    if (musicStarted) return; // solo la primera vez
+    const music = document.getElementById('bgMusic');
+
+    music.volume = 0;              // empieza en silencio
+    const targetVolume = 0.5;      // ✏️ volumen final (0 a 1). Súbelo o bájalo aquí
+
+    music.play().then(() => {
+      musicStarted = true;
+      // Sube el volumen poquito a poco durante ~3 segundos
+      const fade = setInterval(() => {
+        if (music.volume < targetVolume - 0.02){
+          music.volume += 0.02;
+        } else {
+          music.volume = targetVolume;
+          clearInterval(fade);
+        }
+      }, 120);
+    }).catch(() => {
+      // Si el navegador lo bloquea o no existe el mp3, no pasa nada:
+      // la página sigue funcionando normal, solo sin música.
+    });
+  }
+
+  // ---- PANTALLA 3: crea los pétalos que caen ----
+  let petalsStarted = false;
+  function startPetals(){
+    // No los crea dos veces, y respeta si el sistema pide menos animación
+    if (petalsStarted || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    petalsStarted = true;
+
+    // Crea 16 pétalos con posición, velocidad y tamaño aleatorios
+    for (let i = 0; i < 16; i++){
+      const p = document.createElement('div');
+      p.className = 'petal-fall';
+      p.style.left = Math.random() * 100 + 'vw';                    // posición horizontal
+      p.style.animationDuration = (7 + Math.random() * 8) + 's';    // qué tan rápido cae
+      p.style.animationDelay = (Math.random() * 10) + 's';          // cuándo empieza
+      p.style.transform = 'scale(' + (0.6 + Math.random() * 0.8) + ')'; // tamaño
+      flowers.appendChild(p);
+    }
+  }
+</script>
+</body>
+</html>
